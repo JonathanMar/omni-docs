@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Se este software for útil para o seu trabalho, cite-o como abaixo."
+title: "OmniDocs: indexação, busca e análise de produtividade de acervos de documentos digitalizados"
+abstract: >-
+  Dashboard web que varre pastas de PDFs digitalizados, extrai metadados de alunos e documentos a partir da estrutura
+  de pastas e dos nomes de arquivo e oferece busca, estatísticas do acervo e métricas de produtividade com ranking
+  proporcional e correção de sobrecontagem.
+type: software
+authors:
+  - family-names: "Marcon"
+    given-names: "Jonathan de Oliveira"
+repository-code: "https://github.com/JonathanMar/omni-docs"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-15"
+keywords:
+  - gestão documental
+  - document management
+  - dashboard
+  - digitalização
+  - Node.js
+  - Express
+  - Chart.js

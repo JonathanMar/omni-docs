@@ -407,7 +407,7 @@ const scannerState = {
 // Inicia a varredura
 // Se `roots` não for fornecido, lê do config.json automaticamente.
 function startScan(roots) {
-  if (scannerState.isScanning) return;
+  if (scannerState.isScanning) return false;
 
   // Resolve os diretórios: parâmetro explícito > config.json
   const config = loadConfig();
@@ -417,8 +417,12 @@ function startScan(roots) {
 
   const rules = loadParsingRules();
 
+  // Sem diretórios não há o que varrer: não sobrescreve o banco atual com um acervo vazio
   if (!pathsToScan || pathsToScan.length === 0) {
-    console.warn('[Scanner] Nenhum diretório configurado. Adicione caminhos em Configurações ou no config.json.');
+    const msg = 'Nenhum diretório configurado. Adicione caminhos em Configurações ou no config.json.';
+    console.warn(`[Scanner] ${msg}`);
+    scannerState.error = msg;
+    return false;
   }
 
   scannerState.isScanning = true;
@@ -434,7 +438,7 @@ function startScan(roots) {
   setTimeout(() => {
     try {
       let allPdfPaths = [];
-      (pathsToScan || []).forEach(root => {
+      pathsToScan.forEach(root => {
         console.log(`[Scanner] Buscando PDFs em: ${root}`);
         allPdfPaths = walkSync(root, allPdfPaths);
       });
@@ -491,6 +495,8 @@ function startScan(roots) {
       dbCache = null;
     }
   }, 0);
+
+  return true;
 }
 
 // Carrega o banco de dados atual.

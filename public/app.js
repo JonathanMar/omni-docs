@@ -1117,8 +1117,10 @@ function markActiveShortcut(days) {
   if (btn) btn.classList.add('active-period');
 }
 
+// Data local (AAAA-MM-DD). toISOString() usaria UTC e, à noite no Brasil, já seria o dia seguinte.
 function formatDateForInput(date) {
-  return date.toISOString().slice(0, 10);
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 // ====== TOGGLE DE MODO DO GRÁFICO DIÁRIO ======
