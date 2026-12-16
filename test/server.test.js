@@ -35,9 +35,14 @@ test.before(async () => {
   await waitForServer();
 });
 
-test.after(() => {
-  if (server) server.kill();
-  fs.rmSync(dir, { recursive: true, force: true });
+test.after(async () => {
+  if (server && server.exitCode === null) {
+    // No Windows a pasta só pode ser apagada depois que o processo terminar de fato
+    const exited = new Promise(resolve => server.once('exit', resolve));
+    server.kill();
+    await exited;
+  }
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('GET /api/stats resume o acervo', async () => {
