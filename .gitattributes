@@ -1,0 +1,14 @@
+# Finais de linha normalizados; scripts do Windows sempre CRLF
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.pdf  binary
+
+# Estatísticas de linguagem do GitHub: documentação não conta
+docs/** linguist-documentation

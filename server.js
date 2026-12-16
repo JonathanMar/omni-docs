@@ -100,7 +100,14 @@ app.post('/api/scan', (req, res) => {
 
   const pathsToScan = roots && Array.isArray(roots) && roots.length > 0 ? roots : undefined;
   
-  scanner.startScan(pathsToScan);
+  const started = scanner.startScan(pathsToScan);
+  if (!started) {
+    return res.status(409).json({
+      error: scanner.scannerState.isScanning
+        ? 'Já existe uma varredura em andamento.'
+        : scanner.scannerState.error || 'Não foi possível iniciar a varredura.'
+    });
+  }
   res.json({ message: 'Varredura iniciada em segundo plano.' });
 });
 
@@ -880,6 +887,9 @@ app.listen(PORT, () => {
   const db = scanner.loadDb();
   if (!db.files || db.files.length === 0) {
     console.log('[Init] Banco de dados vazio. Iniciando varredura em segundo plano...');
-    scanner.startScan(); // Vai ler dirs do config.json automaticamente
+    const started = scanner.startScan(); // Vai ler dirs do config.json automaticamente
+    if (!started) {
+      console.log('[Init] Para experimentar sem um acervo real, rode "npm run demo".');
+    }
   }
 });
