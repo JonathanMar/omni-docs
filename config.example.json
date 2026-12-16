@@ -1,0 +1,24 @@
+{
+  "_comment": "Copie este arquivo como 'config.json' e ajuste para o seu acervo. O config.json não é versionado.",
+  "scanDirectories": [
+    "D:\\acervo\\arquivos_digitalizados",
+    "D:\\acervo\\arquivos_vivos"
+  ],
+  "parsing": {
+    "digitizedRootFolder": "arquivos_digitalizados",
+    "liveRootFolder": "arquivos_vivos",
+    "docPrefix": "DOC",
+    "courseNames": {
+      "bacharelado_em_sistemas_de_informacao": "Bacharelado em Sistemas de Informação",
+      "licenciatura_em_matematica": "Licenciatura em Matemática",
+      "tecnico_em_administracao_subsequente": "Técnico em Administração Subsequente",
+      "matematica_ok": "Licenciatura em Matemática"
+    },
+    "specialFolders": [
+      { "folder": "colacao_de_grau_especial", "status": "Colação de Grau", "defaultYear": "2024" }
+    ],
+    "boxedFolderPrefixes": [
+      "tecnico_em_administracao"
+    ]
+  }
+}

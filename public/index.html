@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniDocs - Sistema de Arquivos da Secretaria</title>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="material-symbols-rounded logo-icon">folder_shared</span>
+        <div class="logo-text">
+          <h1>OmniDocs</h1>
+          <span>Secretaria</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <a href="#dashboard" class="nav-item active" id="btn-nav-dashboard">
+          <span class="material-symbols-rounded">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#search" class="nav-item" id="btn-nav-search">
+          <span class="material-symbols-rounded">person_search</span>
+          <span>Busca de Alunos</span>
+        </a>
+        <a href="#productivity" class="nav-item" id="btn-nav-productivity">
+          <span class="material-symbols-rounded">monitoring</span>
+          <span>Produtividade</span>
+        </a>
+        <a href="#config" class="nav-item" id="btn-nav-config">
+          <span class="material-symbols-rounded">settings</span>
+          <span>Configurações</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="db-status-pill offline" id="db-status-indicator">
+          <div class="dot"></div>
+          <span id="db-status-text">Carregando Banco...</span>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="page-title">
+          <h2 id="current-page-title">Dashboard</h2>
+          <p id="current-page-subtitle">Visão geral do acervo de documentos digitalizados</p>
+        </div>
+        
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-icon" id="btn-quick-sync" title="Sincronizar arquivos">
+            <span class="material-symbols-rounded">sync</span>
+            <span>Sincronizar</span>
+          </button>
+          <div class="system-time">
+            <span class="material-symbols-rounded">schedule</span>
+            <span id="live-time">--:--</span>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Content Pages -->
+      <div class="content-body">
+        
+        <!-- ================= PAGE: DASHBOARD ================= -->
+        <section id="page-dashboard" class="page-section active">
+          
+          <!-- Metric Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card card-purple">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">description</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="stat-total-files">--</h3>
+                <p>Total de Arquivos PDFs</p>
+              </div>
+            </div>
+            
+            <div class="metric-card card-blue">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">group</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="stat-total-students">--</h3>
+                <p>Alunos Catalogados</p>
+              </div>
+            </div>
+            
+            <div class="metric-card card-green">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">database</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="stat-total-size">--</h3>
+                <p>Tamanho do Acervo</p>
+              </div>
+            </div>
+
+            <div class="metric-card card-teal">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">document_scanner</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="stat-total-pages">--</h3>
+                <p>Páginas Estimadas</p>
+              </div>
+            </div>
+
+            <div class="metric-card card-indigo">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">auto_stories</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="stat-avg-pages">--</h3>
+                <p>Média pgs / Arquivo</p>
+              </div>
+            </div>
+            
+            <div class="metric-card card-orange">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">update</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="stat-last-update">--</h3>
+                <p>Última Sincronização</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Charts Section -->
+          <div class="charts-grid">
+            <div class="chart-card large-chart">
+              <div class="chart-header">
+                <h4>Distribuição por Curso</h4>
+                <p>Quantidade de arquivos vinculados a cada curso</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-courses"></canvas>
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Fase / Status</h4>
+                <p>Status do aluno na instituição</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-statuses"></canvas>
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Ano de Ingresso / Emissão</h4>
+                <p>Evolução de documentos por ano</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-years"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card large-chart">
+              <div class="chart-header">
+                <h4>Tipos de Documento</h4>
+                <p>Quais documentos são mais frequentes no acervo</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-doctypes"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Atividade Recente -->
+          <div class="recent-activity-section">
+            <div class="recent-activity-header">
+              <div class="recent-activity-title">
+                <span class="material-symbols-rounded">history</span>
+                <h4>Atividade Recente</h4>
+                <p>Últimos arquivos adicionados ao acervo</p>
+              </div>
+              <span class="recent-activity-badge" id="recent-badge">-- arquivos</span>
+            </div>
+            <div id="recent-activity-list" class="recent-activity-list">
+              <div class="recent-skeleton"></div>
+              <div class="recent-skeleton"></div>
+              <div class="recent-skeleton"></div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ================= PAGE: SEARCH ================= -->
+        <section id="page-search" class="page-section">
+
+          
+          <!-- Search Header Controls -->
+          <div class="search-controls-bar">
+            <div class="search-input-wrapper">
+              <span class="material-symbols-rounded search-icon">search</span>
+              <input type="text" id="input-search" placeholder="Busque pelo nome do aluno, matrícula, caixa..." autocomplete="off">
+              <button class="clear-btn" id="btn-clear-search" style="display:none;">
+                <span class="material-symbols-rounded">close</span>
+              </button>
+            </div>
+            
+            <button class="btn btn-secondary btn-icon" id="btn-toggle-filters">
+              <span class="material-symbols-rounded">filter_list</span>
+              <span>Filtros Avançados</span>
+            </button>
+            
+            <button class="btn btn-secondary" id="btn-reset-filters" style="display:none;">
+              <span>Limpar Filtros</span>
+            </button>
+          </div>
+          
+          <!-- Advanced Filters Panel (Collapsible) -->
+          <div class="filters-panel" id="panel-filters" style="display:none;">
+            <div class="filters-grid">
+              
+              <!-- Filter: Course -->
+              <div class="filter-group">
+                <label for="filter-course">Curso</label>
+                <select id="filter-course" class="form-control">
+                  <option value="">Todos os Cursos</option>
+                  <!-- Populated via API -->
+                </select>
+              </div>
+              
+              <!-- Filter: Status -->
+              <div class="filter-group">
+                <label for="filter-status">Status / Situação</label>
+                <select id="filter-status" class="form-control">
+                  <option value="">Todos os Status</option>
+                  <!-- Populated via API -->
+                </select>
+              </div>
+              
+              <!-- Filter: Year -->
+              <div class="filter-group">
+                <label for="filter-year">Ano</label>
+                <select id="filter-year" class="form-control">
+                  <option value="">Todos os Anos</option>
+                  <!-- Populated via API -->
+                </select>
+              </div>
+              
+              <!-- Filter: Box -->
+              <div class="filter-group">
+                <label for="filter-box">Caixa / Pacote</label>
+                <input type="text" id="filter-box" class="form-control" placeholder="Ex: cx 006">
+              </div>
+
+              <!-- Filter: Intern (Digitalizador) -->
+              <div class="filter-group">
+                <label for="filter-intern">
+                  <span class="material-symbols-rounded" style="font-size:14px;vertical-align:-2px">badge</span>
+                  Estagiário (Digitalizador)
+                </label>
+                <select id="filter-intern" class="form-control">
+                  <option value="">Todos os Estagiários</option>
+                  <!-- Populated via API -->
+                </select>
+              </div>
+
+              <!-- Filter: Date Range -->
+              <div class="filter-group filter-group-date">
+                <label>
+                  <span class="material-symbols-rounded" style="font-size:14px;vertical-align:-2px">event</span>
+                  Data de Digitalização
+                </label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="date" id="filter-date-start" class="form-control" style="flex:1" title="Data início">
+                  <span style="color:var(--text-muted);font-size:12px">→</span>
+                  <input type="date" id="filter-date-end" class="form-control" style="flex:1" title="Data fim">
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          
+          <!-- Results Area -->
+          <div class="results-container">
+            <div class="results-header">
+              <span id="results-count">Procurando registros...</span>
+              <div class="results-per-page">
+                <label for="select-limit">Registros por página:</label>
+                <select id="select-limit">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+            </div>
+            
+            <!-- Table Wrapper -->
+            <div class="table-responsive">
+              <table class="students-table">
+                <thead>
+                  <tr>
+                    <th>Nome do Aluno</th>
+                    <th>Curso</th>
+                    <th>Ano</th>
+                    <th>Status</th>
+                    <th>Tipo Documento</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body-results">
+                  <!-- Dynamic Rows -->
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="pagination-controls">
+              <button class="btn btn-pagination" id="btn-page-prev">
+                <span class="material-symbols-rounded">chevron_left</span>
+                <span>Anterior</span>
+              </button>
+              <span class="page-indicator" id="text-page-indicator">Página 1 de 1</span>
+              <button class="btn btn-pagination" id="btn-page-next">
+                <span>Próximo</span>
+                <span class="material-symbols-rounded">chevron_right</span>
+              </button>
+            </div>
+            
+          </div>
+        </section>
+        
+        <!-- ================= PAGE: PRODUTIVIDADE ================= -->
+        <section id="page-productivity" class="page-section">
+          
+          <!-- Date Range Controls -->
+          <div class="productivity-controls">
+            <div class="date-range-group">
+              <div class="date-field">
+                <label for="prod-start-date">
+                  <span class="material-symbols-rounded">calendar_today</span>
+                  Data Início
+                </label>
+                <input type="date" id="prod-start-date" class="form-control date-input">
+              </div>
+              <span class="date-separator">→</span>
+              <div class="date-field">
+                <label for="prod-end-date">
+                  <span class="material-symbols-rounded">event</span>
+                  Data Fim
+                </label>
+                <input type="date" id="prod-end-date" class="form-control date-input">
+              </div>
+            </div>
+            <div class="period-shortcuts">
+              <button class="btn btn-secondary btn-sm" data-period="7">Últimos 7 dias</button>
+              <button class="btn btn-secondary btn-sm" data-period="30">Últimos 30 dias</button>
+              <button class="btn btn-secondary btn-sm" data-period="90">Últimos 90 dias</button>
+              <button class="btn btn-secondary btn-sm" data-period="365">Último Ano</button>
+              <button class="btn btn-secondary btn-sm" data-period="0">Todo o Período</button>
+            </div>
+            <!-- Filtro por Estagiário na Produtividade -->
+            <div class="prod-intern-filter-row">
+              <div class="prod-intern-filter-group">
+                <label for="prod-filter-intern">
+                  <span class="material-symbols-rounded" style="font-size:15px;vertical-align:-3px">badge</span>
+                  Filtrar por Estagiário:
+                </label>
+                <select id="prod-filter-intern" class="form-control prod-intern-select">
+                  <option value="">Todos (período geral)</option>
+                  <!-- Populated via API -->
+                </select>
+              </div>
+              <div id="prod-intern-info" class="prod-intern-info" style="display:none">
+                <span class="material-symbols-rounded">info</span>
+                <span id="prod-intern-info-text">Mostrando somente o período de trabalho do estagiário selecionado.</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Metric Cards -->
+          <div class="metrics-grid" style="margin-top: 24px;">
+            <div class="metric-card card-purple">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">task_alt</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="prod-stat-total">--</h3>
+                <p>Docs Digitalizados</p>
+              </div>
+            </div>
+            <div class="metric-card card-blue">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">trending_up</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="prod-stat-avg">--</h3>
+                <p>Média por Dia Ativo</p>
+              </div>
+            </div>
+            <div class="metric-card card-green">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">database</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="prod-stat-size">--</h3>
+                <p>Volume Processado</p>
+              </div>
+            </div>
+            <div class="metric-card card-orange">
+              <div class="metric-icon">
+                <span class="material-symbols-rounded">calendar_month</span>
+              </div>
+              <div class="metric-data">
+                <h3 id="prod-stat-days">--</h3>
+                <p>Dias com Atividade</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Charts -->
+          <div class="charts-grid" style="margin-top: 24px;">
+            <!-- Gráfico diário: card único full-width com toggle de modo -->
+            <div class="chart-card" style="grid-column: 1 / -1;">
+              <div class="chart-header daily-chart-header">
+                <div>
+                  <h4 id="daily-chart-title">Evolução Diária — Processos Corrigidos</h4>
+                  <p id="daily-chart-subtitle">Múltiplos PDFs do mesmo aluno no mesmo dia contam como 1 processo</p>
+                </div>
+                <div class="daily-mode-toggle" id="daily-mode-toggle">
+                  <button class="daily-mode-btn active" data-mode="corrected" title="Mostrar apenas processos corrigidos">
+                    <span class="material-symbols-rounded">auto_fix_high</span>
+                    <span>Corrigido</span>
+                  </button>
+                  <button class="daily-mode-btn" data-mode="raw" title="Mostrar apenas total de PDFs">
+                    <span class="material-symbols-rounded">description</span>
+                    <span>PDFs</span>
+                  </button>
+                  <button class="daily-mode-btn" data-mode="both" title="Mostrar ambos lado a lado">
+                    <span class="material-symbols-rounded">view_column</span>
+                    <span>Ambos</span>
+                  </button>
+                </div>
+              </div>
+              <div class="daily-charts-wrapper" id="daily-charts-wrapper" data-mode="corrected">
+                <div class="daily-chart-panel" id="daily-panel-corrected" style="min-height:280px">
+                  <canvas id="chart-prod-daily-corrected"></canvas>
+                </div>
+                <div class="daily-chart-panel" id="daily-panel-raw" style="min-height:280px;display:none">
+                  <canvas id="chart-prod-daily"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="chart-card large-chart">
+              <div class="chart-header">
+                <h4>Distribuição por Curso no Período</h4>
+                <p>Quais cursos tiveram mais documentos digitalizados</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-prod-course"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Por Situação / Status</h4>
+                <p>Fase dos documentos digitalizados</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-prod-status"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ranking de Estagiários -->
+          <div class="ranking-section">
+            <div class="ranking-header">
+              <div class="ranking-title-group">
+                <span class="material-symbols-rounded" style="color:var(--primary)">emoji_events</span>
+                <h4>Ranking de Estagiários</h4>
+                <p>Docs atribuídos por período de estágio (divisão proporcional em sobreposições)</p>
+              </div>
+              <div class="ranking-header-right">
+                <span id="ranking-total-badge" class="ranking-total-badge">-- docs no período</span>
+                <!-- Toggle: contagem corrigida vs total bruto de PDFs -->
+                <div class="count-mode-toggle" id="count-mode-toggle" title="Alternar modo de contagem">
+                  <button class="count-mode-btn active" id="btn-count-corrected" data-mode="corrected">
+                    <span class="material-symbols-rounded">auto_fix_high</span>
+                    Corrigida
+                  </button>
+                  <button class="count-mode-btn" id="btn-count-raw" data-mode="raw">
+                    <span class="material-symbols-rounded">description</span>
+                    Total de PDFs
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info bar do modo ativo -->
+            <div class="count-mode-info" id="count-mode-info-corrected">
+              <span class="material-symbols-rounded">auto_fix_high</span>
+              <span><strong>Contagem Corrigida:</strong> múltiplos PDFs do mesmo aluno digitalizados no mesmo dia contam como <strong>1 processo</strong>. Ideal para comparar estagiários de épocas diferentes.</span>
+            </div>
+            <div class="count-mode-info count-mode-info-raw" id="count-mode-info-raw" style="display:none">
+              <span class="material-symbols-rounded">description</span>
+              <span><strong>Total de PDFs:</strong> cada arquivo PDF conta separadamente, sem correção. Pode inflacionar a contagem de quem digitalizou em PDFs individuais.</span>
+            </div>
+
+            <div id="ranking-podium" class="ranking-podium"></div>
+
+            <div id="ranking-table-container" class="ranking-table-container">
+              <table class="ranking-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Estagiário</th>
+                    <th>Período</th>
+                    <th id="ranking-th-docs">Processos Atribuídos</th>
+                    <th>% do Total</th>
+                    <th>Progresso</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="ranking-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- Painel de detalhes do estagiário selecionado -->
+            <div id="intern-detail-panel" class="intern-detail-panel" style="display:none">
+              <div class="intern-detail-header">
+                <div class="intern-detail-avatar-name">
+                  <div class="intern-detail-avatar" id="intern-detail-avatar">AB</div>
+                  <div>
+                    <div class="intern-detail-name" id="intern-detail-name">Nome do Estagiário</div>
+                    <div class="intern-detail-period-label" id="intern-detail-period-label">Período de trabalho</div>
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-icon btn-sm" id="btn-clear-highlight" title="Remover destaque">
+                  <span class="material-symbols-rounded">close</span>
+                  <span>Remover destaque</span>
+                </button>
+              </div>
+              <div class="intern-detail-stats">
+                <div class="intern-detail-stat">
+                  <span class="material-symbols-rounded">assignment</span>
+                  <div>
+                    <strong id="intern-detail-docs-period">0</strong>
+                    <span>Docs no período total</span>
+                  </div>
+                </div>
+                <div class="intern-detail-stat">
+                  <span class="material-symbols-rounded">emoji_events</span>
+                  <div>
+                    <strong id="intern-detail-score">0</strong>
+                    <span>Docs atribuídos (proporcional)</span>
+                  </div>
+                </div>
+                <div class="intern-detail-stat">
+                  <span class="material-symbols-rounded">calendar_month</span>
+                  <div>
+                    <strong id="intern-detail-period-days">0</strong>
+                    <span>Dias de estágio</span>
+                  </div>
+                </div>
+                <div class="intern-detail-stat">
+                  <span class="material-symbols-rounded">bar_chart</span>
+                  <div>
+                    <strong id="intern-detail-active-days">0</strong>
+                    <span>Dias com digitalização</span>
+                  </div>
+                </div>
+              </div>
+              <div class="intern-detail-legend">
+                <span class="legend-dot active"></span><span>Período de trabalho (destacado)</span>
+                <span class="legend-dot inactive"></span><span>Fora do período</span>
+              </div>
+            </div>
+
+
+            <div id="ranking-empty" class="ranking-empty" style="display:none">
+              <span class="material-symbols-rounded">group_add</span>
+              <p>Nenhum estagiário cadastrado. Acesse <b>Configurações → Estagiários</b> para cadastrar.</p>
+            </div>
+          </div>
+
+          <!-- Análise Comparativa de Estagiários -->
+          <div class="analytics-comparison-section" id="analytics-comparison" style="display:none">
+            <div class="analytics-section-header">
+              <span class="material-symbols-rounded">insights</span>
+              <div>
+                <h4>Análise Comparativa</h4>
+                <p>Métricas detalhadas por estagiário no período selecionado</p>
+              </div>
+            </div>
+
+            <!-- Cards de destaque -->
+            <div class="analytics-highlights" id="analytics-highlights"></div>
+
+            <!-- Gráfico docs/dia efetivo -->
+            <div class="chart-card" style="margin-top:20px">
+              <div class="chart-header">
+                <h4>Docs por Dia Efetivo</h4>
+                <p>Produtividade ajustada excluindo férias e sobreposições</p>
+              </div>
+              <div class="chart-wrapper" style="min-height:200px">
+                <canvas id="chart-intern-efficiency"></canvas>
+              </div>
+            </div>
+
+            <!-- Tabela comparativa -->
+            <div class="analytics-table-container" style="margin-top:20px">
+              <table class="analytics-table">
+                <thead>
+                  <tr>
+                    <th>Estagiário</th>
+                    <th title="Período total de estágio">Permanência</th>
+                    <th title="Dias de trabalho menos férias">Dias Efetivos</th>
+                    <th title="Total de dias de férias no estágio">Férias (total)</th>
+                    <th title="Docs atribuídos / dias efetivos">Docs/Dia Efetivo</th>
+                    <th title="Dias com digitalização / dias efetivos">Taxa Atividade</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+        
+        <!-- ================= PAGE: CONFIGURATION ================= -->
+        <section id="page-config" class="page-section">
+          <div class="config-grid">
+            
+            <!-- Intern Management Card -->
+            <div class="config-card intern-card">
+              <div class="card-header-icon">
+                <span class="material-symbols-rounded">badge</span>
+                <h3>Estagiários</h3>
+              </div>
+              <p class="config-desc">Cadastre os estagiários e os períodos em que trabalharam para gerar o ranking de produtividade com divisão proporcional.</p>
+
+              <!-- Formulário de cadastro/edição -->
+              <form id="intern-form" class="intern-form" autocomplete="off">
+                <input type="hidden" id="intern-edit-id">
+                <div class="intern-form-row">
+                  <div class="form-field">
+                    <label for="intern-name">Nome do Estagiário</label>
+                    <input type="text" id="intern-name" class="form-control" placeholder="Ex: João Silva" required>
+                  </div>
+                </div>
+                <div class="intern-form-row">
+                  <div class="form-field">
+                    <label for="intern-start">Início do Estágio</label>
+                    <input type="date" id="intern-start" class="form-control date-input" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="intern-end">Fim do Estágio</label>
+                    <input type="date" id="intern-end" class="form-control date-input">
+                    <small style="color:var(--text-muted)">Deixe vazio se ainda está ativo</small>
+                  </div>
+                </div>
+                <div class="intern-form-actions">
+                  <button type="submit" class="btn btn-primary btn-icon" id="btn-intern-submit">
+                    <span class="material-symbols-rounded">person_add</span>
+                    <span id="intern-submit-label">Cadastrar</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btn-intern-cancel" style="display:none">Cancelar</button>
+                </div>
+              </form>
+
+              <!-- Lista de estagiários -->
+              <div id="intern-list" class="intern-list"></div>
+              <div id="intern-empty" class="intern-empty" style="display:none">
+                <span class="material-symbols-rounded">group</span>
+                <p>Nenhum estagiário cadastrado ainda.</p>
+              </div>
+            </div>
+
+            <!-- Scanner Card -->
+            <div class="config-card">
+              <div class="card-header-icon">
+                <span class="material-symbols-rounded">radar</span>
+                <h3>Varredura e Sincronização</h3>
+              </div>
+              <p class="config-desc">
+                O painel indexa os arquivos PDF dos diretórios abaixo. Adicione ou remova caminhos conforme a letra do drive ou caminho da sua instalação.
+              </p>
+
+              <!-- Diretórios dinâmicos (carregados via /api/config) -->
+              <div class="scanner-folders-list">
+                <h4>Diretórios Mapeados:</h4>
+
+                <!-- Lista dinâmica preenchida pelo app.js -->
+                <div id="config-dirs-list">
+                  <div class="config-dirs-loading">
+                    <span class="material-symbols-rounded">hourglass_empty</span>
+                    Carregando diretórios...
+                  </div>
+                </div>
+
+                <!-- Formulário para adicionar novo diretório -->
+                <form id="config-dir-form" class="config-dir-form" autocomplete="off">
+                  <div class="config-dir-input-row">
+                    <span class="material-symbols-rounded config-dir-icon">add_circle</span>
+                    <input
+                      type="text"
+                      id="config-dir-input"
+                      class="form-control"
+                      placeholder="Ex: D:\arquivos_digitalizados"
+                      aria-label="Novo caminho de diretório"
+                    >
+                    <button type="submit" class="btn btn-primary btn-icon btn-sm" id="btn-add-dir">
+                      <span class="material-symbols-rounded">add</span>
+                      <span>Adicionar</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+              
+              <div class="scanner-actions">
+                <button class="btn btn-primary btn-large btn-icon" id="btn-start-scan">
+                  <span class="material-symbols-rounded">play_arrow</span>
+                  <span>Iniciar Nova Varredura</span>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Scanner Progress & Logs -->
+            <div class="config-card">
+              <div class="card-header-icon">
+                <span class="material-symbols-rounded">terminal</span>
+                <h3>Status e Monitor</h3>
+              </div>
+              
+              <div class="status-monitor-box">
+                <div class="status-row">
+                  <span>Status do Scanner:</span>
+                  <strong id="config-scanner-status">Inativo</strong>
+                </div>
+                <div class="status-row">
+                  <span>Progresso:</span>
+                  <strong id="config-scanner-progress">0%</strong>
+                </div>
+                <div class="status-row">
+                  <span>Total de Arquivos:</span>
+                  <strong id="config-scanner-total">--</strong>
+                </div>
+                <div class="status-row">
+                  <span>Última Varredura:</span>
+                  <strong id="config-scanner-last">--</strong>
+                </div>
+              </div>
+              
+              <!-- Progress Bar -->
+              <div class="progress-bar-container" style="display:none;" id="container-progress-bar">
+                <div class="progress-bar-fill" id="fill-progress-bar" style="width: 0%"></div>
+              </div>
+              
+              <!-- Console Log Monitor -->
+              <div class="console-wrapper">
+                <div class="console-header">
+                  <span>Arquivo atual em processamento:</span>
+                </div>
+                <div class="console-body" id="console-scanner-log">
+                  Aguardando inicialização da varredura...
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+      </div>
+    </main>
+  </div>
+  
+  <!-- Floating Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+  
+  <!-- Frontend Javascript -->
+  <script src="app.js"></script>
+</body>
+</html>

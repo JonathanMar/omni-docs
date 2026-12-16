@@ -1,0 +1,83 @@
+# .gitignore — OmniDocs
+
+# ==============================
+# Dependências Node.js
+# ==============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==============================
+# Banco de Dados (gerado localmente pelo scanner)
+# Estes arquivos são grandes e específicos de cada instalação.
+# Rode "npm start" para gerar o db.json na sua máquina.
+# ==============================
+db.json
+db.backup.json
+interns.json
+
+# ==============================
+# Configuração local (específica de cada instalação)
+# Copie config.example.json e renomeie para config.json
+# para ajustar os caminhos do seu ambiente.
+# ==============================
+config.json
+
+# ==============================
+# Dumps e arquivos temporários de desenvolvimento
+# ==============================
+dump.js
+dump.md
+projeto_dump.txt
+*.dump
+*.log
+
+# ==============================
+# Variáveis de ambiente
+# ==============================
+.env
+.env.local
+.env.*.local
+
+# ==============================
+# Sistema Operacional
+# ==============================
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+
+# ==============================
+# Editores e IDEs
+# ==============================
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ==============================
+# Outros artefatos
+# ==============================
+task.md
+*.tmp
