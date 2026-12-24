@@ -23,10 +23,12 @@ correção. A resposta inicial vem em até 7 dias. Pedimos que a falha não seja
 
 ## Modelo de uso e boas práticas de quem instala
 
-O OmniDocs foi projetado para rodar **localmente ou na rede interna**: a API **não tem autenticação** e aceita
-requisições de qualquer origem (CORS aberto).
+O OmniDocs foi projetado para rodar **localmente ou na rede interna**: a API **não tem autenticação**. Por padrão o
+servidor só escuta em `127.0.0.1` e recusa requisições vindas de outros sites (cabeçalho `Origin` diferente).
 
-- Não exponha a porta (padrão 3000) à internet nem a redes que você não controla.
+- Só libere a rede interna (`HOST=0.0.0.0`) numa rede que você controla, de preferência com o firewall restrito aos
+  computadores da secretaria. Qualquer pessoa que alcance a porta vê os dados de todos os alunos.
+- Não exponha a porta (padrão 3000) à internet.
 - O `db.json` e o `db.backup.json` têm nomes e matrículas de alunos, dados pessoais pela LGPD: restrinja o acesso à
   pasta do projeto e não os envie para o Git (já estão no `.gitignore`).
 - O `interns.json` tem nomes e períodos de trabalho dos estagiários; trate-o da mesma forma.

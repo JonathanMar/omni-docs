@@ -76,8 +76,13 @@ O `config.json` concentra **tudo que é específico de cada acervo**: os diretó
 ## Variáveis de ambiente
 
 ```env
-PORT=3000   # Porta do servidor (padrão: 3000)
+PORT=3000        # Porta do servidor (padrão: 3000)
+HOST=127.0.0.1   # Interface de rede (padrão: só esta máquina)
 ```
+
+Por padrão o painel só responde em `http://localhost:3000`, no próprio computador. Para que outras máquinas da rede
+interna acessem, rode com `HOST=0.0.0.0` (Windows: `set HOST=0.0.0.0 && npm start`). O painel não tem login: faça isso
+só numa rede que você controla e, de preferência, libere a porta no firewall apenas para os computadores da secretaria.
 
 ---
 
@@ -88,5 +93,6 @@ PORT=3000   # Porta do servidor (padrão: 3000)
 | "Nenhum diretório configurado" | Falta o `config.json` ou a lista `scanDirectories` está vazia |
 | Cursos aparecem como o nome da pasta | A pasta não está em `parsing.courseNames`; ela é apenas formatada |
 | Tudo aparece com status "Outros" | Os PDFs não estão dentro de uma pasta chamada como `digitizedRootFolder` ou `liveRootFolder` |
-| "Abrir PDF" não faz nada fora do Windows | A abertura de arquivos usa `cmd.exe` e `explorer.exe` |
+| "Abrir PDF" não faz nada fora do Windows | A abertura de arquivos usa o `explorer.exe` |
+| Outro computador da rede não abre o painel | O servidor escuta só em `127.0.0.1`; veja `HOST` acima |
 | Porta 3000 ocupada | Rode com outra porta: `PORT=3001 npm start` (Windows: `set PORT=3001 && npm start`) |
