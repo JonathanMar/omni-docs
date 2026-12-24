@@ -441,11 +441,11 @@ async function fetchRecentActivity() {
             <span class="material-symbols-rounded">${icon}</span>
           </div>
           <div class="recent-item-info">
-            <div class="recent-item-name">${f.studentName || 'Desconhecido'}</div>
+            <div class="recent-item-name">${escapeHtml(f.studentName || 'Desconhecido')}</div>
             <div class="recent-item-meta">
-              <span class="recent-item-type">${f.docType}</span>
+              <span class="recent-item-type">${escapeHtml(f.docType)}</span>
               <span class="recent-item-dot">·</span>
-              <span>${f.course}</span>
+              <span>${escapeHtml(f.course)}</span>
             </div>
           </div>
           <div class="recent-item-right">
@@ -653,19 +653,21 @@ async function fetchSearchResults() {
       else if (statusLower.includes('formando') || statusLower.includes('vivo')) badgeClass = 'badge-blue';
 
       // Termo de pesquisa destacado
+      // Escapa o texto antes de destacar: nomes vêm de arquivos e pastas
       const highlight = (text) => {
-        if (!searchParams.q || !text) return text;
-        const q = searchParams.q.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'); // Escapa regex
+        const safe = escapeHtml(text);
+        if (!searchParams.q || !text) return safe;
+        const q = escapeHtml(searchParams.q).replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'); // Escapa regex
         const regex = new RegExp(`(${q})`, 'gi');
-        return text.replace(regex, `<mark style="background-color: var(--primary-glow); color: var(--text-main); border-radius: 2px; padding: 0 2px;">$1</mark>`);
+        return safe.replace(regex, `<mark style="background-color: var(--primary-glow); color: var(--text-main); border-radius: 2px; padding: 0 2px;">$1</mark>`);
       };
 
       trMain.innerHTML = `
         <td style="font-weight: 600;">${highlight(item.studentName)}</td>
-        <td>${item.course}</td>
-        <td><span class="badge badge-gray">${item.year}</span></td>
-        <td><span class="badge ${badgeClass}">${item.status}</span></td>
-        <td style="font-size: 13px; color: var(--text-muted);">${item.docType}</td>
+        <td>${escapeHtml(item.course)}</td>
+        <td><span class="badge badge-gray">${escapeHtml(item.year)}</span></td>
+        <td><span class="badge ${badgeClass}">${escapeHtml(item.status)}</span></td>
+        <td style="font-size: 13px; color: var(--text-muted);">${escapeHtml(item.docType)}</td>
         <td>
           <button class="btn btn-secondary btn-icon btn-sm btn-action-expand" style="padding: 4px 8px; font-size: 12px;" title="Detalhes">
             <span class="material-symbols-rounded">expand_more</span>
@@ -684,11 +686,11 @@ async function fetchSearchResults() {
             <div class="detail-info">
               <div class="detail-field">
                 <strong>Caminho Completo do Arquivo:</strong>
-                <span>${item.filePath}</span>
+                <span>${escapeHtml(item.filePath)}</span>
               </div>
               <div class="detail-field">
                 <strong>Matrícula:</strong>
-                <span>${item.matricula}</span>
+                <span>${escapeHtml(item.matricula)}</span>
               </div>
               <div class="detail-field">
                 <strong>Tamanho do Arquivo:</strong>
@@ -696,15 +698,15 @@ async function fetchSearchResults() {
               </div>
               <div class="detail-field">
                 <strong>Caixa / Pacote:</strong>
-                <span>${item.box}</span>
+                <span>${escapeHtml(item.box)}</span>
               </div>
             </div>
             <div class="detail-actions">
-              <button class="btn btn-primary btn-icon btn-open-file" data-id="${item.id}">
+              <button class="btn btn-primary btn-icon btn-open-file" data-id="${escapeHtml(item.id)}">
                 <span class="material-symbols-rounded">picture_as_pdf</span>
                 <span>Abrir PDF</span>
               </button>
-              <button class="btn btn-secondary btn-icon btn-open-folder" data-id="${item.id}">
+              <button class="btn btn-secondary btn-icon btn-open-folder" data-id="${escapeHtml(item.id)}">
                 <span class="material-symbols-rounded">folder_open</span>
                 <span>Abrir Pasta</span>
               </button>
@@ -985,7 +987,7 @@ function showToast(message, type = 'info') {
   
   toast.innerHTML = `
     <span class="material-symbols-rounded">${icons[type]}</span>
-    <span>${message}</span>
+    <span>${escapeHtml(message)}</span>
     <button class="toast-close" onclick="this.parentElement.remove()" title="Fechar">
       <span class="material-symbols-rounded">close</span>
     </button>
@@ -1543,7 +1545,7 @@ async function loadInternList() {
 
       return `<div class="intern-item-wrapper" data-id="${intern.id}">
         <div class="intern-item">
-          <div class="intern-item-avatar">${initials}</div>
+          <div class="intern-item-avatar">${escapeHtml(initials)}</div>
           <div class="intern-item-info">
             <div class="intern-item-name">${escapeHtml(intern.name)}</div>
             <div class="intern-item-period">${start} → ${end}</div>
@@ -1644,7 +1646,7 @@ function formatDateBR(dateStr) {
 }
 
 function escapeHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 // ================= RANKING MODULE =================
@@ -1744,7 +1746,7 @@ function renderRanking(data, highlightInternId, isToggleRerender) {
     const pos = realIdx + 1;
     return `<div class="podium-place" data-intern-id="${intern.id}" style="cursor:pointer" title="Clique para destacar o período no gráfico">
       <div class="podium-medal">${medals[realIdx] || ''}</div>
-      <div class="podium-avatar ${ac}">${initials}</div>
+      <div class="podium-avatar ${ac}">${escapeHtml(initials)}</div>
       <div class="podium-name">${escapeHtml(intern.name)}</div>
       <div class="podium-score">${(countMode === 'corrected' ? intern.score : intern.scoreRaw).toLocaleString('pt-BR')} ${countMode === 'corrected' ? 'proc.' : 'PDFs'}</div>
       <div class="podium-block ${bc}">${pos}</div>
@@ -1781,7 +1783,7 @@ function renderRanking(data, highlightInternId, isToggleRerender) {
     return `<tr class="ranking-row" data-intern-id="${intern.id}" style="cursor:pointer" title="Clique para destacar no gráfico">
       <td><span class="rank-position ${posClass}">${idx + 1}</span></td>
       <td><div style="display:flex;align-items:center;gap:10px;">
-        <div class="intern-item-avatar" style="width:32px;height:32px;font-size:11px;">${initials}</div>
+        <div class="intern-item-avatar" style="width:32px;height:32px;font-size:11px;">${escapeHtml(initials)}</div>
         <div><span class="rank-name">${escapeHtml(intern.name)}</span>${vacBadge}${overCountBadge}</div>
       </div></td>
       <td><span class="rank-period">${start} → ${end}</span></td>
@@ -1987,7 +1989,7 @@ function renderAnalyticsComparison(ranking, totalDocs) {
       ? `<br><span style="font-size:10px;color:var(--warning)" title="${rawCount} PDFs brutos foram agrupados em ${corrCount} processos">⚠ ${rawCount} PDFs → ${corrCount} proc.</span>` : '';
     return `<tr>
       <td><div style="display:flex;align-items:center;gap:8px">
-        <div class="intern-item-avatar" style="width:28px;height:28px;font-size:10px">${initials}</div>
+        <div class="intern-item-avatar" style="width:28px;height:28px;font-size:10px">${escapeHtml(initials)}</div>
         <div><span>${escapeHtml(r.name)}</span>${correctionNote}</div>
       </div></td>
       <td><span class="analytics-badge">${r.tenure} dias</span></td>
@@ -2093,12 +2095,12 @@ function renderConfigDirsList() {
   listEl.innerHTML = configDirs.map((dir, idx) => `
     <div class="folder-path-item" id="dir-item-${idx}">
       <span class="material-symbols-rounded">folder</span>
-      <code class="dir-path-text">${dir}</code>
+      <code class="dir-path-text">${escapeHtml(dir)}</code>
       <button
         class="btn btn-icon btn-sm btn-remove-dir"
         data-idx="${idx}"
         title="Remover diretório"
-        aria-label="Remover ${dir}"
+        aria-label="Remover ${escapeHtml(dir)}"
       >
         <span class="material-symbols-rounded">delete</span>
       </button>

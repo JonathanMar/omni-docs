@@ -14,6 +14,7 @@ Varre pastas de PDFs na rede, cataloga cada aluno e documento e mostra quanto e 
 
 [Telas](#como-é) ·
 [Começar](#começar) ·
+[Destaques técnicos](#destaques-técnicos) ·
 [Instalação](docs/INSTALACAO.md) ·
 [Arquitetura](docs/ARQUITETURA.md) ·
 [Contribuir](CONTRIBUTING.md)
@@ -129,6 +130,31 @@ No ranking, cada documento é atribuído a quem estava ativo no dia em que foi c
 pontuação é dividida, e documentos criados durante as férias de alguém não contam para essa pessoa. Detalhes, fórmulas
 e a API: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
+## Destaques técnicos
+
+- **Sem banco de dados e sem build.** Node.js + Express no servidor, JavaScript puro e Chart.js no painel. O índice é
+  um `db.json` com backup automático e cache em memória: instala com `npm install` num computador comum da secretaria.
+- **Métrica que corrige o viés da contagem.** Contar PDFs premiava quem salvava um arquivo por documento. A contagem
+  por processo (aluno + curso + status + dia) mostra que o pódio muda quando a comparação é justa.
+- **Regras do acervo fora do código.** Cursos, pastas especiais e prefixos ficam num `config.json` local; o mesmo
+  código serve a outro acervo sem alteração.
+- **Dados fictícios para quem quiser testar.** `npm run demo` gera cerca de 9.500 PDFs e quatro estagiários
+  inventados. Todas as telas deste README vêm dele.
+- **Testes e CI.** Scanner e API testados com `node:test`, no Linux (Node 18, 20 e 22) e no Windows.
+- **Segurança pensada para dados pessoais.** Sem shell ao abrir arquivos, só a mesma origem, só `localhost` por padrão
+  e HTML escapado no painel. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#segurança).
+
+## Limitações
+
+- **Os botões "Abrir PDF" e "Abrir Pasta" só funcionam no Windows** (usam o `explorer.exe`). O resto roda em qualquer
+  sistema com Node.js.
+- **A data de digitalização é a data de criação do arquivo.** Copiar o acervo para outro disco ou servidor pode
+  reiniciar essa data e distorcer as métricas de produtividade; mova os arquivos em vez de copiá-los.
+- **As páginas são estimadas pelo tamanho** (cerca de 400 KB por página em A4, 300 DPI), sem abrir o PDF.
+- **Os metadados dependem da convenção de nomes.** Arquivos fora do padrão entram com o nome formatado e status
+  "Outros"; veja [docs/INSTALACAO.md](docs/INSTALACAO.md).
+- **Não há login.** Qualquer pessoa que alcance a porta vê os dados de todos os alunos.
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -141,9 +167,11 @@ e a API: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Segurança e privacidade
 
-O OmniDocs foi feito para rodar **num computador ou na rede interna** da secretaria: a API não tem login e aceita
-requisições de qualquer origem. Não exponha a porta à internet. O `db.json` contém nomes e matrículas de alunos
-(dados pessoais pela LGPD) e fica fora do Git. Mais em [SECURITY.md](SECURITY.md).
+O OmniDocs foi feito para rodar **num computador ou na rede interna** da secretaria. Por padrão o servidor só
+responde em `localhost` e recusa requisições vindas de outros sites; para liberar a rede interna, use `HOST=0.0.0.0`
+([docs/INSTALACAO.md](docs/INSTALACAO.md#variáveis-de-ambiente)). A API não tem login: não exponha a porta à
+internet. O `db.json` contém nomes e matrículas de alunos (dados pessoais pela LGPD) e fica fora do Git, assim como o
+`interns.json`. Mais em [SECURITY.md](SECURITY.md).
 
 ## Contribuir
 
@@ -169,6 +197,9 @@ counts, daily productivity charts and an intern ranking that splits credit on sh
 corrects over-counting when one student's documents were saved as several PDFs.
 
 Quick start: `npm install && npm run demo && npm start`, then open <http://localhost:3000>. Institution-specific rules
-live in a local, untracked `config.json`. Documentation is in Brazilian Portuguese.
+live in a local, untracked `config.json`. The server listens on localhost only by default (`HOST=0.0.0.0` opens it to
+the LAN), rejects cross-origin requests, opens files without a shell and escapes all file-derived text in the UI.
+There is no login, so never expose it to the internet. The "open PDF/folder" buttons are Windows-only. Tested on Linux
+and Windows with `node:test` in CI. Documentation is in Brazilian Portuguese.
 
 </details>

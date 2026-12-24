@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');
 const compression = require('compression');
 const fs = require('fs');
 const path = require('path');
@@ -8,10 +7,22 @@ const scanner = require('./scanner');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Por padrão só aceita conexões desta máquina. Para liberar na rede interna: HOST=0.0.0.0
+const HOST = process.env.HOST || '127.0.0.1';
 
 // ================= MIDDLEWARES =================
 
-app.use(cors());
+// Sem CORS: o painel é servido pela mesma origem. Requisições vindas de outros
+// sites (cabeçalho Origin diferente do Host) são recusadas, para que uma página
+// maliciosa aberta no navegador não leia dados de alunos nem altere a configuração.
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (!origin) return next();
+  try {
+    if (new URL(origin).host === req.headers.host) return next();
+  } catch { /* Origin inválido */ }
+  return res.status(403).json({ error: 'Origem não permitida.' });
+});
 app.use(compression()); // Compressão Gzip/Brotli automática em todas as respostas
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -30,17 +41,17 @@ app.use((req, res, next) => {
 
 function openFileInOS(filePath) {
   return new Promise((resolve, reject) => {
-    // "start" é um comando interno do cmd.exe, por isso usamos cmd /c start
-    const proc = spawn('cmd.exe', ['/c', 'start', '', filePath], {
+    // Não usa "cmd /c start": o cmd.exe interpreta &, |, ^ e % no caminho, e um
+    // arquivo chamado "x&calc&.pdf" executaria um comando. O explorer.exe abre o
+    // arquivo com o programa padrão sem passar por um shell.
+    const proc = spawn('explorer.exe', [filePath], {
       detached: true,
       stdio: 'ignore',
       windowsHide: true
     });
     proc.on('error', reject);
-    proc.on('close', (code) => {
-      if (code === 0 || code === null) resolve();
-      else reject(new Error(`Processo encerrou com código ${code}`));
-    });
+    // O explorer.exe costuma sair com código 1 mesmo quando abre o arquivo
+    proc.on('spawn', () => resolve());
     proc.unref();
   });
 }
@@ -92,15 +103,13 @@ app.get('/api/status', (req, res) => {
 
 // Disparar Scanner
 app.post('/api/scan', (req, res) => {
-  const { roots } = req.body;
-  
+  // Os diretórios vêm sempre do config.json: a rota não aceita caminhos do cliente,
+  // para não varrer pastas arbitrárias (nem compartilhamentos de rede de terceiros).
   if (scanner.scannerState.isScanning) {
     return res.status(400).json({ error: 'Varredura já está em andamento.' });
   }
 
-  const pathsToScan = roots && Array.isArray(roots) && roots.length > 0 ? roots : undefined;
-  
-  const started = scanner.startScan(pathsToScan);
+  const started = scanner.startScan();
   if (!started) {
     return res.status(409).json({
       error: scanner.scannerState.isScanning
@@ -780,8 +789,8 @@ app.get('/api/search', (req, res) => {
   const uniqueYears = [...new Set(db.files.map(f => f.year))].filter(y => y !== 'N/A').sort();
 
   // Paginação
-  const pageInt = parseInt(page);
-  const limitInt = parseInt(limit);
+  const pageInt = Math.max(1, parseInt(page) || 1);
+  const limitInt = Math.min(Math.max(1, parseInt(limit) || 10), 200);
   const total = filtered.length;
   const totalPages = Math.ceil(total / limitInt);
   const startIndex = (pageInt - 1) * limitInt;
@@ -814,6 +823,10 @@ app.post('/api/open-file', (req, res) => {
 
   if (!file) {
     return res.status(404).json({ error: 'Arquivo não encontrado no banco de dados.' });
+  }
+
+  if (path.extname(file.filePath).toLowerCase() !== '.pdf') {
+    return res.status(400).json({ error: 'Só arquivos PDF podem ser abertos.' });
   }
 
   if (!fs.existsSync(file.filePath)) {
@@ -877,9 +890,12 @@ app.use((err, req, res, next) => {
 });
 
 // ================= INICIALIZAÇÃO DO SERVIDOR =================
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log('==================================================');
-  console.log(`Servidor rodando em: http://localhost:${PORT}`);
+  console.log(`Servidor rodando em: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  if (HOST !== '127.0.0.1' && HOST !== 'localhost') {
+    console.log('Atenção: o painel aceita conexões da rede e não tem login.');
+  }
   console.log('Ambiente Windows pronto para acesso a arquivos locais.');
   console.log('==================================================');
 

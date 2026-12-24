@@ -112,13 +112,18 @@ Múltiplos PDFs com a mesma chave (ex: RG, CPF e Histórico do mesmo aluno, mesm
 
 ## Segurança
 
-- **Prevenção de Command Injection**: abertura de arquivos via `spawn()` com argumentos separados — nunca interpola strings em shell
+- **Sem shell ao abrir arquivos**: `spawn('explorer.exe', [caminho])` com argumentos separados. O `cmd.exe /c start` foi evitado de propósito: ele interpreta `&`, `|`, `^` e `%` no caminho, e um PDF chamado `x&calc&.pdf` executaria um comando. Só caminhos `.pdf` indexados pelo scanner podem ser abertos
+- **Só a mesma origem**: sem CORS; requisições à API com cabeçalho `Origin` diferente do `Host` recebem 403, para que outro site aberto no navegador não leia dados de alunos nem altere a configuração
+- **Só localhost por padrão**: o servidor escuta em `127.0.0.1`; a rede interna é opt-in com `HOST=0.0.0.0`
+- **Varredura só dos diretórios do `config.json`**: `POST /api/scan` não aceita caminhos vindos do cliente
+- **Escape de HTML no painel**: nomes de alunos, cursos, caminhos e mensagens vindos de arquivos e pastas são escapados antes de entrar no DOM
+- **Paginação limitada**: `/api/search` devolve no máximo 200 registros por página
 - **Compressão Gzip/Brotli** automática em todas as respostas (middleware `compression`)
 - **Middleware global de erros** no Express: captura exceções não tratadas sem derrubar o servidor
 - **Backup automático**: antes de sobrescrever `db.json`, uma cópia é salva em `db.backup.json`
 - **Cache em memória**: `db.json` é lido do disco uma única vez por ciclo de varredura
 - `config.json`, `db.json` e `interns.json` são **ignorados pelo git** (dados locais de cada instalação — nenhum dado de aluno, caminho de rede ou regra específica de instituição fica no repositório)
-- ⚠️ **Projetado para rodar localmente / em rede interna**: a API não tem autenticação e usa CORS aberto. Não exponha o servidor à internet.
+- ⚠️ **Projetado para rodar localmente / em rede interna**: a API não tem autenticação. Não exponha o servidor à internet.
 
 ## API REST
 

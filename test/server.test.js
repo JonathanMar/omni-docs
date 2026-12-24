@@ -89,3 +89,27 @@ test('POST /api/scan sem diretórios não apaga o banco', async () => {
   const stats = await (await fetch(`${BASE}/api/stats`)).json();
   assert.ok(stats.totalFiles > 1000);
 });
+
+test('API recusa requisições vindas de outro site e não envia cabeçalhos CORS', async () => {
+  const res = await fetch(`${BASE}/api/search?q=santos`, { headers: { Origin: 'https://site-malicioso.example' } });
+  assert.equal(res.status, 403);
+  assert.equal(res.headers.get('access-control-allow-origin'), null);
+
+  const post = await fetch(`${BASE}/api/config`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://site-malicioso.example' },
+    body: JSON.stringify({ scanDirectories: ['C:\\'] })
+  });
+  assert.equal(post.status, 403);
+});
+
+test('API aceita requisições da própria origem', async () => {
+  const res = await fetch(`${BASE}/api/stats`, { headers: { Origin: BASE } });
+  assert.equal(res.status, 200);
+});
+
+test('GET /api/search limita o tamanho da página', async () => {
+  const data = await (await fetch(`${BASE}/api/search?limit=100000`)).json();
+  assert.equal(data.limit, 200);
+  assert.equal(data.results.length, 200);
+});
