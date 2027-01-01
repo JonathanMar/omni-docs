@@ -17,7 +17,7 @@
     "express": "^4.22.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "nodemon": "^3.1.15"
   },
   "private": true,
   "license": "MIT",
